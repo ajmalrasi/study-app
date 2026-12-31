@@ -12,6 +12,10 @@ assert(isLessonUrl('https://www.udemy.com/course/aws/learn/lecture/123#overview'
 assert(isLessonUrl('https://learn.deeplearning.ai/courses/ai/lesson/1/welcome'));
 assert(!isLessonUrl('https://www.udemy.com/course/aws/'));
 
+assert(isLessonUrl('https://www.deeplearning.ai/courses/agentic-ai/lesson/pu5xbv/welcome!'));
+assert(!isSupportedSite('https://www.deeplearning.ai/blog/'));
+assert(!isSupportedSite('https://evil.deeplearning.ai/courses/test'));
+
 const tabs = new Map([[1, { id: 1, url: 'https://www.udemy.com/course/aws/learn/lecture/123', active: false }],
   [2, { id: 2, url: 'https://mail.google.com/', active: true }]]);
 const options = [], actions = [], events = { updated: [], activated: [], commands: [] };

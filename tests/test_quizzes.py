@@ -316,7 +316,7 @@ class QuizAPI(unittest.TestCase):
         return {'platform':'deeplearning','platform_course_id':'10074','course_slug':'agentic-ai','course_title':'Agentic AI',
                 'complete':True,'item_count':7,'sections':[
                     {'id':'module-1','title':'Module 1: Foundations','items':[
-                        {'id':'intro','title':'Welcome!','kind':'video','url':'https://learn.deeplearning.ai/courses/agentic-ai/lesson/intro/welcome!'},
+                        {'id':'intro','title':'Welcome!','kind':'video','url':'https://www.deeplearning.ai/courses/agentic-ai/lesson/intro/welcome!'},
                         {'id':'reading','title':'Reading','kind':'article','url':'https://learn.deeplearning.ai/courses/agentic-ai/lesson/reading/reading'},
                         {'id':'quiz','title':'Module quiz','kind':'quiz','url':'https://learn.deeplearning.ai/courses/agentic-ai/lesson/quiz/module-quiz'}]},
                     {'id':'module-2','title':'Module 2: Reflection','items':[
@@ -364,7 +364,7 @@ class QuizAPI(unittest.TestCase):
         for url in ('https://evil.example/courses/agentic-ai/lesson/intro/welcome!',
                     'https://learn.deeplearning.ai/courses/other/lesson/intro/welcome!',
                     'https://learn.deeplearning.ai/courses/agentic-ai/lesson/wrong/welcome!',
-                    'https://learn.deeplearning.ai/courses/agentic-ai/lesson/intro/welcome!?token=x'):
+                    'https://www.deeplearning.ai/courses/agentic-ai/lesson/intro/welcome!?token=x'):
             payload=self.dlai_payload();payload['sections'][0]['items'][0]['url']=url
             self.assertEqual(self.client.put('/api/curriculum',json=payload).status_code,400)
         self.assertFalse(any(s['slug']=='agentic-ai' for s in self.client.get('/api/quiz-scopes').json()))

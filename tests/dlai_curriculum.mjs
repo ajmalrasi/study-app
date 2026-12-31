@@ -102,3 +102,30 @@ reset();video.tracks=[{kind:'subtitles',srcLang:'en',src:'https://evil.example/c
 assert.match((await ctx.fetchDlaiCourse('caption',target)).error,/outside/);
 assert.equal(calls.length,1,'never fetch an unrelated caption host');
 console.log('DeepLearning.AI tests passed: five complete modules, 50 exact lesson IDs, 31 videos, caption identity, access errors and session isolation.');
+
+// App Router streams the query cache in chunks and Video.js renders native tracks.
+reset();
+ctx.location = new URL(target.replace('learn.', 'www.'));
+const flight = JSON.stringify({
+  identity: {courseSlug: course.slug, lessonSlug: 'pu5xbv', isAuthed: true},
+  state: {data: {json: course}, dataUpdateCount: 1}
+});
+const scripts = [flight.slice(0, 100), flight.slice(100)].map(chunk => ({
+  textContent: `self.__next_f.push(${JSON.stringify([1, chunk])})`
+}));
+const nativeTrack = {kind:'captions', srclang:'en-us', src:'https://video.deeplearning.ai/test.vtt'};
+ctx.DOMParser = class {
+  parseFromString() {
+    return {querySelector: () => null, querySelectorAll: selector => {
+      if (selector === 'script') return scripts;
+      if (selector === 'video track[src]') return [nativeTrack];
+      return [];
+    }};
+  }
+};
+ctx.fetch = async url => ({ok:true, url, text:async () => url === nativeTrack.src ? 'WEBVTT\n\n' : ''});
+const current = await ctx.fetchDlaiCourse('curriculum', ctx.location.href);
+assert.equal(current.item_count, 55);
+assert.equal((await ctx.fetchDlaiCourse('caption', target)).src, nativeTrack.src);
+scripts.pop();
+assert((await ctx.fetchDlaiCourse('curriculum', target)).error);

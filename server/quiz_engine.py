@@ -208,7 +208,7 @@ def install_quizzes(app, services):
                 for item in section.items:
                     parsed = urlsplit(item.url or "")
                     expected = rf"/courses/{re.escape(body.course_slug)}/lesson/{re.escape(item.id)}/[^/]+/?"
-                    if not re.fullmatch(r"[a-zA-Z0-9_-]+", item.id) or parsed.scheme != "https" or parsed.netloc != "learn.deeplearning.ai" or parsed.query or parsed.fragment or not re.fullmatch(expected, parsed.path):
+                    if not re.fullmatch(r"[a-zA-Z0-9_-]+", item.id) or parsed.scheme != "https" or parsed.netloc not in ("learn.deeplearning.ai", "www.deeplearning.ai") or parsed.query or parsed.fragment or not re.fullmatch(expected, parsed.path):
                         raise HTTPException(400, "A DeepLearning.AI lesson URL does not match its course and stable lesson ID.")
         slug = body.course_slug.removeprefix("udemy-")
         now = time.time()

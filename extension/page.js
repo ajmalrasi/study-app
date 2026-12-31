@@ -8,9 +8,9 @@ export function probePage() {
   const lessonUrl = new URL(location.href);
   lessonUrl.hash = "";
   const udemy = /(^|\.)udemy\.com$/.test(location.hostname);
-  if (udemy) lessonUrl.search = "";
+  if (udemy || location.hostname === "www.deeplearning.ai") lessonUrl.search = "";
   const url = lessonUrl.href;
-  const m = location.hostname === "learn.deeplearning.ai" && location.pathname.match(/^\/courses\/([^/]+)(?:\/lesson\/[^/]+\/([^/?#]+))?/);
+  const m = ["learn.deeplearning.ai", "www.deeplearning.ai"].includes(location.hostname) && location.pathname.match(/^\/courses\/([^/]+)(?:\/lesson\/[^/]+\/([^/?#]+))?/);
   let title = document.title, course = "", courseSlug = "", module = "", platformCourseId = null, platform = null;
   if (m) {
     platform = "deeplearning";

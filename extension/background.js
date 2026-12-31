@@ -38,7 +38,7 @@ async function processCourseImports() {
   if (importing) return;
   importing = true;
   try {
-    const tabs = await chrome.tabs.query({ url: ["https://*.udemy.com/course/*", "https://learn.deeplearning.ai/courses/*"] });
+    const tabs = await chrome.tabs.query({ url: ["https://*.udemy.com/course/*", "https://learn.deeplearning.ai/courses/*", "https://www.deeplearning.ai/courses/*"] });
     for (const tab of tabs) {
       const p = await probe(tab.id);
       if (!p?.courseSlug || !["udemy", "deeplearning"].includes(p.platform)) continue;

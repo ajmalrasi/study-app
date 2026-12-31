@@ -40,6 +40,7 @@ assert.match((await context.fetchTranscript()).error, /403/);
 
 context.location = new URL('https://learn.deeplearning.ai/courses/agentic-ai/lesson/id/welcome!');
 context.document.querySelectorAll = selector => selector === 'video' ? [video] : [];
+context.location = new URL("https://www.deeplearning.ai/courses/agentic-ai/lesson/id/welcome!");
 context.document.title = 'Agentic AI - DeepLearning.AI';
 page = context.probePage();
 assert.equal(page.courseSlug, 'agentic-ai');

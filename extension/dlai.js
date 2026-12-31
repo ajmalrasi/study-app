@@ -2,8 +2,12 @@
 // Read only the course/lesson payload from HTML; never return session data.
 export async function fetchDlaiCourse(action, targetUrl) {
   try {
-    if (location.hostname !== "learn.deeplearning.ai") throw new Error("Open the signed-in DeepLearning.AI course first.");
+    const hosts = ["learn.deeplearning.ai", "www.deeplearning.ai"];
+    if (!hosts.includes(location.hostname)) throw new Error("Open the signed-in DeepLearning.AI course first.");
     const target = new URL(targetUrl, location.origin);
+    // Previously saved imports can still point at the old host.
+    if (target.origin === "https://learn.deeplearning.ai" && location.hostname === "www.deeplearning.ai")
+      target.hostname = location.hostname;
     const match = target.pathname.match(/^\/courses\/([a-zA-Z0-9_-]+)(?:\/lesson\/([a-zA-Z0-9_-]+)\/[^/]+)?\/?$/);
     const currentCourse = location.pathname.match(/^\/courses\/([^/]+)/)?.[1];
     if (target.origin !== location.origin || !match || match[1] !== currentCourse)
@@ -17,9 +21,37 @@ export async function fetchDlaiCourse(action, targetUrl) {
       throw new Error("DeepLearning.AI redirected to sign-in or another course. Sign in and retry.");
     const page = new DOMParser().parseFromString(await response.text(), "text/html");
     const script = page.querySelector('script[id="__NEXT_DATA__"]');
-    if (!script) throw new Error("The course page format changed. Its complete outline could not be verified.");
-    const props = JSON.parse(script.textContent).props?.pageProps;
-    const queries = props?.trpcState?.json?.queries;
+    let props, queries, playerTracks;
+    if (script) {
+      props = JSON.parse(script.textContent).props?.pageProps;
+      queries = props?.trpcState?.json?.queries;
+    } else {
+      // App Router splits the query cache across Flight chunks. Decode strings
+      // as JSON without running page scripts or resolving React references.
+      const chunks = [];
+      for (const node of page.querySelectorAll("script")) {
+        const payload = node.textContent.trim().match(/^self\.__next_f\.push\((\[1,[\s\S]*\])\);?$/);
+        if (payload) chunks.push(JSON.parse(payload[1])[1]);
+      }
+      const flight = chunks.join("");
+      const marker = '"state":{"data":{"json":';
+      queries = [];
+      for (const part of flight.split(marker).slice(1)) {
+        const end = part.indexOf('},"dataUpdateCount":');
+        if (end < 0) continue;
+        const data = JSON.parse(part.slice(0, end));
+        if (data?.slug === match[1] && data.lessons) queries.push({ state: { data } });
+      }
+      if (!queries.length) throw new Error("The course page format changed. Its complete outline could not be verified.");
+      const lessonId = finalUrl.pathname.split("/")[4];
+      props = { courseName: match[1], lessonId };
+      const identity = `"identity":{"courseSlug":${JSON.stringify(match[1])},"lessonSlug":${JSON.stringify(lessonId)},`;
+      if (action === "caption" && lessonId === match[2] && flight.includes(identity)) {
+        playerTracks = [...page.querySelectorAll("video track[src]")].map(t => ({
+          kind: t.kind, src: t.src, srcLang: t.srclang
+        }));
+      }
+    }
     if (!Array.isArray(queries)) throw new Error("Course data is unavailable. Sign in and retry.");
     const course = queries.map(q => q.state?.data).find(d => d?.slug === match[1] && d.lessons && Array.isArray(d.listing));
     if (!course || props.courseName !== match[1]) throw new Error("The response does not identify the requested course.");
@@ -67,9 +99,9 @@ export async function fetchDlaiCourse(action, targetUrl) {
     const lesson = course.lessons[match[2]];
     if (props.lessonId !== match[2] || !lesson || lesson.type !== "video") throw new Error("The response is not the requested video lesson.");
     const video = queries.map(q => q.state?.data?.video).find(v => v && String(v.videoId) === String(lesson.videoId));
-    if (!video) throw new Error("This video's captions are not accessible in the current session. Check your course access and retry.");
-    let tracks = (video.tracks || []).filter(t => t.src && ["subtitles", "captions"].includes(t.kind));
-    if (!tracks.length && video.subtitle) {
+    if (!video && !playerTracks?.length) throw new Error("This video's captions are not accessible in the current session. Check your course access and retry.");
+    let tracks = (playerTracks || video.tracks || []).filter(t => t.src && ["subtitles", "captions"].includes(t.kind));
+    if (!tracks.length && video?.subtitle) {
       const subtitles = typeof video.subtitle === "string" ? JSON.parse(video.subtitle) : video.subtitle;
       tracks = Object.entries(subtitles).filter(([,t]) => t?.URI).map(([language,t]) => ({ src: t.URI, srcLang: language }));
     }

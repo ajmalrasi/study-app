@@ -314,7 +314,7 @@ def lesson_identity(url):
     parsed = urlsplit(url)
     if parsed.scheme != "https":
         return None
-    if parsed.hostname == "learn.deeplearning.ai":
+    if parsed.hostname in ("learn.deeplearning.ai", "www.deeplearning.ai"):
         match = re.fullmatch(r"/courses/([a-zA-Z0-9_-]+)/lesson/([a-zA-Z0-9_-]+)/[^/]+/?", parsed.path)
         return (match[1], match[2]) if match else None
     if parsed.hostname == "udemy.com" or (parsed.hostname or "").endswith(".udemy.com"):

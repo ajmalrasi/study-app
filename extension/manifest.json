@@ -1,17 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Study Notes",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Timestamped notes, screenshots and Excalidraw sketches for course videos, processed by your local LLM.",
   "permissions": ["sidePanel", "storage", "unlimitedStorage", "scripting", "tabs", "alarms", "activeTab"],
-  "host_permissions": ["https://learn.deeplearning.ai/*", "https://*.udemy.com/*", "http://192.168.3.20/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "host_permissions": ["https://learn.deeplearning.ai/*", "https://www.deeplearning.ai/courses/*", "https://*.udemy.com/*", "http://192.168.3.20/*", "http://localhost/*", "http://127.0.0.1/*"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background.js", "type": "module" },
   "side_panel": { "default_path": "sidepanel.html" },
   "action": { "default_title": "Study Notes", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "content_scripts": [
-    { "matches": ["https://learn.deeplearning.ai/*", "https://*.udemy.com/*"], "js": ["content.js"], "run_at": "document_start" }
+    { "matches": ["https://learn.deeplearning.ai/*", "https://www.deeplearning.ai/courses/*", "https://*.udemy.com/*"], "js": ["content.js"], "run_at": "document_start" }
   ],
   "commands": {
     "quick-note": { "suggested_key": { "default": "Alt+N" }, "description": "Note at the current video time" },
